@@ -1,5 +1,6 @@
-/* Wheelchairs of the game "Wheels & Bones" for openassistivetech.org.
-   Pictures only: every chair is rendered from 36 sides at several heights. */
+/* Wheelchairs of the game "Wheels & Bones" for openassistivetech.org, 2026-12-26 01:37.
+   Puts a frame with the 3D viewer (folder 3d) into <div id="wcs"></div>. A browser that cannot show 3D gets pictures instead:
+   every chair is rendered from 36 sides at several heights. */
 (function () {
 'use strict';
 var R = document.getElementById('wcs');
@@ -13,6 +14,54 @@ var HOME = 0, N = 36, W = 720, H = 600;
 var me = document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/[^\/]*$/, '') : '';
 var FROM = [me || 'https://fordragon88.github.io/wheels-and-bones-chairs/', 'https://raw.githubusercontent.com/fordragon88/wheels-and-bones-chairs/main/'];
 
+/* ---------- 3D models ---------- */
+function able() {                                // a video card with WebGL 2; without one 3D would move in jerks, the pictures turn smoothly
+  if (!window.DecompressionStream || !window.IntersectionObserver || !window.ResizeObserver) return false;
+  try {
+    var c = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+    var yes = !!c && !!(c.getExtension('EXT_color_buffer_float') || c.getExtension('EXT_color_buffer_half_float')), l = c && c.getExtension('WEBGL_lose_context');
+    var n = c ? String(c.getParameter(c.RENDERER)) : '', i = /^webkit/i.test(n) && c.getExtension('WEBGL_debug_renderer_info');
+    if (i) n = String(c.getParameter(i.UNMASKED_RENDERER_WEBGL));
+    if (l) l.loseContext();
+    return yes && !/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n);     // no real video card behind it
+  } catch (z) { return false; }
+}
+function models() {
+  var F = document.createElement('iframe'), alive = false, wide = false, tm = 0, ask = /^#[a-z0-9]{2,12}$/.test(location.hash) ? location.hash : '';
+  R.innerHTML = '<style>#wcs{display:block;min-height:0;margin:20px 0}' +
+    '#wcs .wcs-v{position:relative;height:78vh;min-height:520px;max-height:860px;border-radius:12px;overflow:hidden;background:#dfe4ea;color:#14202a;display:flex;align-items:center;justify-content:center;font-size:18px}' +
+    '#wcs iframe{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;display:block}' +
+    '#wcs iframe.wcs-w{position:fixed;z-index:2147483000;background:#0c0d12}</style><div class="wcs-v"><span>Loading the 3D models\u2026</span></div>';
+  F.title = 'Wheelchairs in 3D';
+  F.setAttribute('allow', 'fullscreen'); F.setAttribute('allowfullscreen', '');
+  function grow(on) {                            // iPhone has no full screen for frames: the frame itself takes the whole window
+    wide = on; F.className = on ? 'wcs-w' : '';
+    document.documentElement.style.overflow = on ? 'hidden' : '';
+    F.contentWindow.postMessage({ wcs: on ? 'grown' : 'shrunk' }, '*');
+  }
+  function plain() {                             // 3D did not start: pictures
+    clearTimeout(tm);
+    window.removeEventListener('message', hear); document.removeEventListener('keydown', key);
+    if (wide) document.documentElement.style.overflow = '';
+    R.innerHTML = ''; pictures();
+  }
+  function hear(e) {
+    var m = e.source === F.contentWindow && e.data && e.data.wcs;
+    if (m === 'alive') { alive = true; clearTimeout(tm); }
+    else if (m === 'fail') plain();
+    else if (m === 'grow') grow(true);
+    else if (m === 'shrink') grow(false);
+  }
+  function key(e) { if (e.key === 'Escape' && wide) grow(false); }
+  window.addEventListener('message', hear); document.addEventListener('keydown', key);
+  F.addEventListener('load', function () { if (alive) return; clearTimeout(tm); tm = setTimeout(plain, 5000); });     // something has come, but not our page
+  tm = setTimeout(plain, 45000);
+  F.src = FROM[0] + '3d/?embed=1' + ask;
+  R.querySelector('.wcs-v').appendChild(F);
+}
+
+/* ---------- pictures ---------- */
+function pictures() {
 var CSS = '\
 #wcs{display:block;min-height:0;container-type:inline-size;margin:20px 0;color:#14202a;text-align:left;line-height:1.25;font-size:16px}\
 #wcs *{box-sizing:border-box}\
@@ -336,4 +385,7 @@ if (window.IntersectionObserver) {
   var o = new IntersectionObserver(function (e) { if (!e.some(function (z) { return z.isIntersecting; })) return; o.disconnect(); sheet(0); }, { rootMargin: '600px' });
   o.observe(R);
 } else sheet(0);
+}
+
+if (able()) models(); else pictures();
 })();
