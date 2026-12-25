@@ -7,8 +7,8 @@ if (!R || R.getAttribute('data-on')) return;
 R.setAttribute('data-on', '1');
 
 var D = [["quickie2","Quickie 2","Wolf"],["exelle","Exelle Junior","Tilly"],["trident","Drive Trident HD","Grund"],["jazzy614","Pride Jazzy 614","Gorynych"],["x8","Extreme X8","Leshy"],["edge4","Quantum Edge 4","Zix"],["whill","WHILL Model C2","Saira"],["iris","Zippie Iris","Iskra"],["focuscr","Quickie Focus CR","Agatha"],["cross6","Etac Cross 6","Ivushka"],["pulse6","Quickie Pulse 6","Brenna"],["victory","Pride Victory 10","Snowman"],["ski","Wolturnus Amasis Skiing","Thorvald"],["levo","Levo C3","Nutcracker"],["apex","Motion Composites APEX","Snowflake"],["bounder","Bounder Plus","Goat Dereza"],["noir","Progeo Noir 2.0","Gra"],["ego","Progeo Ego","Aelin"],["aeroz","TiLite Aero Z","Yuki"],["x3","Panthera X3","Olga"],["inv9000","Invacare 9000 XT","Martin"],["m3","Permobil M3 Corpus","Mora"],["f5","Permobil F5 Corpus","Matilda"],["xdt","Invacare 9000 XDT","Bomm"],["q6edge2","Quantum Q6 Edge 2","Draculescu"],["nitrum","Quickie Nitrum + e-motion","Seneb"],["d100","Vermeiren D100","Baba Yaga"],["q6edge","Quantum Q6 Edge","Wheelwrights' Guild","Guild"],["edge4b","Quantum Edge 4, seat lowered","Wheelwrights' Guild","Guild"],["allcourt","RGK All Court","Koschei"]];                 // chair: folder, name, who uses it, short name for the small picture
-var P = [14,34];                 // heights of the camera, degrees above the floor
-var Z = [[1.0,0.863],[1.0,0.847],[1.0,0.893],[1.0,0.933],[1.0,0.907],[1.0,0.985],[1.0,0.882],[1.0,0.831],[1.0,0.882],[1.0,0.83],[1.0,0.949],[1.0,0.817],[1.0,0.949],[1.0,0.974],[1.0,0.888],[1.0,0.883],[1.0,0.898],[1.0,0.896],[1.0,0.894],[1.0,0.889],[1.0,0.847],[1.0,0.95],[1.0,0.953],[1.0,0.831],[1.0,0.926],[1.0,0.891],[1.0,0.872],[1.0,0.91],[1.0,0.952],[1.0,0.886]];                 // how large each chair is at each height
+var P = [14,34,54];                 // heights of the camera, degrees above the floor (below zero: from underneath)
+var Z = [[1.0,0.863,0.832],[1.0,0.847,0.815],[1.0,0.893,0.898],[1.0,0.933,0.983],[1.0,0.907,0.919],[1.0,0.985,1.091],[1.0,0.882,0.869],[1.0,0.831,0.795],[1.0,0.882,0.85],[1.0,0.83,0.784],[1.0,0.949,1.002],[1.0,0.817,0.758],[1.0,0.949,0.829],[1.0,0.974,1.065],[1.0,0.888,0.889],[1.0,0.883,0.885],[1.0,0.898,0.901],[1.0,0.896,0.891],[1.0,0.894,0.846],[1.0,0.889,0.868],[1.0,0.847,0.797],[1.0,0.95,1.014],[1.0,0.953,1.011],[1.0,0.831,0.789],[1.0,0.926,0.936],[1.0,0.891,0.89],[1.0,0.872,0.828],[1.0,0.91,0.934],[1.0,0.952,1.012],[1.0,0.886,0.879]];                 // how large each chair is at each height
 var HOME = 0, N = 36, W = 720, H = 600;
 var me = document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/[^\/]*$/, '') : '';
 var FROM = [me || 'https://fordragon88.github.io/wheels-and-bones-chairs/', 'https://raw.githubusercontent.com/fordragon88/wheels-and-bones-chairs/main/'];
@@ -78,6 +78,8 @@ var fade = 0, zoomWas = 1, lastK = -1, lastRow = -1, lastA = 1, raf = 0, t0 = 0,
 function mod(v) { return ((v % N) + N) % N; }
 function now() { return performance.now(); }
 function ready(r) { return !!(sets[r] && sets[r].im); }
+function near(v) { for (var b = 0, i = 1; i < P.length; i++) if (Math.abs(P[i] - v) < Math.abs(P[b] - v)) b = i; return b; }     // the height closest to this angle
+function level(p) { return p > 60 ? ', from the top' : p > 20 ? ', from above' : p < -50 ? ', from underneath' : p < -2 ? ', from below' : p < 10 ? ', from the level of the wheels' : ''; }
 
 /* ---------- drawing ---------- */
 function strip(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -121,7 +123,7 @@ function draw(t) {
   }
   if (k !== lastK || row !== lastRow) {
     cv.setAttribute('aria-valuenow', k * 10);
-    cv.setAttribute('aria-valuetext', side[Math.round(((47 + k * 10) % 360) / 45) % 8] + (P[row] > 60 ? ', from the top' : P[row] > 20 ? ', from above' : P[row] < 10 ? ', from the level of the wheels' : ''));
+    cv.setAttribute('aria-valuetext', side[Math.round(((47 + k * 10) % 360) / 45) % 8] + level(P[row]));
     cv.setAttribute('data-row', row);
   }
   if (k !== lastK) for (var d = mod(k - lastK) < N / 2 ? 1 : -1, i = 1; i < 4; i++) { var f = sets[row].im[mod(k + d * i)]; if (f.decode) f.decode().catch(function () {}); }   // unpack the next pictures beforehand
@@ -196,7 +198,7 @@ function shown(r) {
   follow();
 }
 function more() {                               // quietly brings the other heights, nearest first
-  var far = touch || thrift ? 1 : P.length, r, b = -1, k;
+  var far = touch || thrift ? 1 : 4, r, b = -1, k;
   for (k in sets) if (!sets[k].im) return;
   for (r = 0; r < P.length; r++) if (!sets[r] && Math.abs(r - want) <= far && (b < 0 || Math.abs(r - want) < Math.abs(b - want))) b = r;
   if (b >= 0) need(b);
@@ -248,7 +250,7 @@ cv.addEventListener('pointerdown', function (e) {
 });
 cv.addEventListener('pointermove', function (e) {
   if (!down) return;
-  var w = cv.clientWidth / N, h = Math.max(34, cv.clientHeight / 10), dx = e.clientX - down.x, dy = e.clientY - down.y, s = Math.max(1, e.timeStamp - down.t);
+  var w = cv.clientWidth / N, u = 10 / Math.max(26, cv.clientHeight / 16), dx = e.clientX - down.x, dy = e.clientY - down.y, s = Math.max(1, e.timeStamp - down.t);
   down.x = e.clientX; down.y = e.clientY; down.t = e.timeStamp;
   if (!down.ours) {                             // a finger moving up or down scrolls the page: wait until it is clear that this is not the case
     down.ours = Math.abs(e.clientX - down.x0) > 10 || Math.abs(e.clientY - down.y0) > 40;
@@ -258,9 +260,10 @@ cv.addEventListener('pointermove', function (e) {
   if (Math.abs(dy) >= Math.abs(dx) * .7) down.h += dy;
   down.v = down.v * .5 + dx / w / s * 500;
   pos = to = down.p + down.a / w;
-  var r = down.r + Math.round(down.h / h), c = Math.max(0, Math.min(P.length - 1, r));
-  if (r !== c) down.h = (c - down.r) * h + (r > c ? .49 : -.49) * h;     // past the last height: the way back starts at once
-  tilt(c);
+  var z = down.h > 0 ? 10 : -10, h = Math.abs(down.h) > 10 ? down.h - z : 0;                // the first 10 pixels do not tilt: a hand trembles
+  var r = P[down.r] + h * u, c = Math.max(P[0], Math.min(P[P.length - 1], r));              // u: degrees of tilt in one pixel
+  if (r !== c) down.h = (c - P[down.r]) / u + z;                                            // past the last height: the way back starts at once
+  tilt(near(c));
   if (fade) wake(); else draw(now());
 });
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) {
