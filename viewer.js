@@ -8,7 +8,7 @@ R.setAttribute('data-on', '1');
 
 var D = [["quickie2","Quickie 2","Wolf"],["exelle","Exelle Junior","Tilly"],["trident","Drive Trident HD","Grund"],["jazzy614","Pride Jazzy 614","Gorynych"],["x8","Extreme X8","Leshy"],["edge4","Quantum Edge 4","Zix"],["whill","WHILL Model C2","Saira"],["iris","Zippie Iris","Iskra"],["focuscr","Quickie Focus CR","Agatha"],["cross6","Etac Cross 6","Ivushka"],["pulse6","Quickie Pulse 6","Brenna"],["victory","Pride Victory 10","Snowman"],["ski","Wolturnus Amasis Skiing","Thorvald"],["levo","Levo C3","Nutcracker"],["apex","Motion Composites APEX","Snowflake"],["bounder","Bounder Plus","Goat Dereza"],["noir","Progeo Noir 2.0","Gra"],["ego","Progeo Ego","Aelin"],["aeroz","TiLite Aero Z","Yuki"],["x3","Panthera X3","Olga"],["inv9000","Invacare 9000 XT","Martin"],["m3","Permobil M3 Corpus","Mora"],["f5","Permobil F5 Corpus","Matilda"],["xdt","Invacare 9000 XDT","Bomm"],["q6edge2","Quantum Q6 Edge 2","Draculescu"],["nitrum","Quickie Nitrum + e-motion","Seneb"],["d100","Vermeiren D100","Baba Yaga"],["q6edge","Quantum Q6 Edge","Wheelwrights' Guild","Guild"],["edge4b","Quantum Edge 4, seat lowered","Wheelwrights' Guild","Guild"],["allcourt","RGK All Court","Koschei"]];                 // chair: folder, name, who uses it, short name for the small picture
 var P = [14];                 // heights of the camera, degrees above the floor
-var Z = [[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1]];                 // how large each chair is at each height
+var Z = [[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0],[1.0]];                 // how large each chair is at each height
 var HOME = 0, N = 36, W = 720, H = 600;
 var me = document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/[^\/]*$/, '') : '';
 var FROM = [me || 'https://fordragon88.github.io/wheels-and-bones-chairs/', 'https://raw.githubusercontent.com/fordragon88/wheels-and-bones-chairs/main/'];
@@ -245,6 +245,8 @@ cv.addEventListener('pointermove', function (e) {
     go(Math.round(pos + (calm ? 0 : v * k * .2)));
   });
 });
+// a quick swipe must not become a scroll fling: Chrome would spend the next tap on stopping it, and the button would not work
+cv.addEventListener('touchmove', function (e) { if (down && down.ours && e.touches.length === 1 && e.cancelable) e.preventDefault(); }, { passive: false });
 cv.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
 /* ---------- keys and buttons ---------- */
