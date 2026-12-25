@@ -1,0 +1,306 @@
+/* Wheelchairs of the game "Wheels & Bones" for openassistivetech.org.
+   Pictures only: every chair is rendered from 36 sides at several heights. */
+(function () {
+'use strict';
+var R = document.getElementById('wcs');
+if (!R || R.getAttribute('data-on')) return;
+R.setAttribute('data-on', '1');
+
+var D = [["quickie2","Quickie 2","Wolf"],["exelle","Exelle Junior","Tilly"],["trident","Drive Trident HD","Grund"],["jazzy614","Pride Jazzy 614","Gorynych"],["x8","Extreme X8","Leshy"],["edge4","Quantum Edge 4","Zix"],["whill","WHILL Model C2","Saira"],["iris","Zippie Iris","Iskra"],["focuscr","Quickie Focus CR","Agatha"],["cross6","Etac Cross 6","Ivushka"],["pulse6","Quickie Pulse 6","Brenna"],["victory","Pride Victory 10","Snowman"],["ski","Wolturnus Amasis Skiing","Thorvald"],["levo","Levo C3","Nutcracker"],["apex","Motion Composites APEX","Snowflake"],["bounder","Bounder Plus","Goat Dereza"],["noir","Progeo Noir 2.0","Gra"],["ego","Progeo Ego","Aelin"],["aeroz","TiLite Aero Z","Yuki"],["x3","Panthera X3","Olga"],["inv9000","Invacare 9000 XT","Martin"],["m3","Permobil M3 Corpus","Mora"],["f5","Permobil F5 Corpus","Matilda"],["xdt","Invacare 9000 XDT","Bomm"],["q6edge2","Quantum Q6 Edge 2","Draculescu"],["nitrum","Quickie Nitrum + e-motion","Seneb"],["d100","Vermeiren D100","Baba Yaga"],["q6edge","Quantum Q6 Edge","Wheelwrights' Guild","Guild"],["edge4b","Quantum Edge 4, seat lowered","Wheelwrights' Guild","Guild"],["allcourt","RGK All Court","Koschei"]];                 // chair: folder, name, who uses it, short name for the small picture
+var P = [14];                 // heights of the camera, degrees above the floor
+var Z = [[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1],[1]];                 // how large each chair is at each height
+var HOME = 0, N = 36, W = 720, H = 600;
+var me = document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/[^\/]*$/, '') : '';
+var FROM = [me || 'https://fordragon88.github.io/wheels-and-bones-chairs/', 'https://raw.githubusercontent.com/fordragon88/wheels-and-bones-chairs/main/'];
+
+var CSS = '\
+#wcs{display:block;min-height:0;container-type:inline-size;margin:20px 0;color:#14202a;text-align:left;line-height:1.25;font-size:16px}\
+#wcs *{box-sizing:border-box}\
+#wcs .wcs-m{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}\
+#wcs .wcs-l{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);width:100%;max-width:720px;margin:0 auto;align-content:start}\
+#wcs .wcs-t{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:44px}\
+#wcs .wcs-n{display:block;min-width:0}\
+#wcs .wcs-n b{font-size:24px;font-weight:700;line-height:1.15;margin-right:8px}\
+#wcs .wcs-n i{font-style:normal;font-size:18px;color:#4a5a67;white-space:nowrap}\
+#wcs .wcs-s{display:block;position:relative;width:100%;aspect-ratio:6/5;border-radius:12px;overflow:hidden;background:#e1e1e3}\
+#wcs canvas{display:block;width:100%;height:100%;max-width:none;object-fit:contain;cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}\
+#wcs canvas:active{cursor:grabbing}\
+#wcs canvas:focus-visible{outline:4px solid #1467c8;outline-offset:-4px;border-radius:12px}\
+#wcs .wcs-w{display:block;position:absolute;left:50%;bottom:16px;transform:translateX(-50%);max-width:90%;padding:8px 18px;border-radius:10px;background:#14202a;color:#fff;font-size:16px}\
+#wcs button{all:unset;box-sizing:border-box;cursor:pointer;color:#14202a;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}\
+#wcs button:focus-visible{outline:3px solid #1467c8;outline-offset:2px}\
+#wcs .wcs-x{flex:none;min-height:44px;padding:0 16px;display:flex;align-items:center;border:1px solid #8a98a5;border-radius:10px;background:#fff;font-size:16px;font-weight:600}\
+#wcs .wcs-c{display:grid;gap:10px;align-items:center;grid-template-columns:auto minmax(0,1fr) auto}\
+#wcs .wcs-b{display:flex;gap:8px}\
+#wcs .wcs-b button{width:60px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid #8a98a5;border-radius:10px;background:#fff}\
+#wcs .wcs-b svg{display:block;width:22px;height:22px;fill:none;stroke:#14202a;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}\
+#wcs .wcs-b button[aria-disabled=true]{opacity:.35;cursor:default}\
+#wcs .wcs-h{display:block;text-align:center;color:#4a5a67;font-size:16px}\
+#wcs .wcs-x:hover,#wcs .wcs-b button:hover{background:#e6ebf0}\
+#wcs .wcs-g{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));align-content:start}\
+#wcs .wcs-g button{display:block;border:2px solid #cfd6dd;border-radius:10px;background:#fff;overflow:hidden;text-align:center}\
+#wcs .wcs-g button:hover{border-color:#6b7b88}\
+#wcs .wcs-g button[aria-pressed=true]{border-color:#14202a;box-shadow:0 0 0 2px #14202a}\
+#wcs .wcs-p{display:block;aspect-ratio:6/5;background:#e1e1e3 var(--wcs-t,none) 0 0/600% 500% no-repeat}\
+#wcs .wcs-q{display:block;padding:4px 2px 5px;font-size:13px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\
+@container (min-width:1000px){#wcs .wcs-m{grid-template-columns:minmax(0,720px) minmax(424px,1fr);gap:20px}#wcs .wcs-g{grid-template-columns:repeat(5,minmax(0,1fr))}#wcs .wcs-q{font-size:12px;padding:4px 0 5px}}\
+@container (max-width:559px){#wcs .wcs-g{grid-auto-flow:column;grid-template-columns:none;grid-template-rows:repeat(2,auto);grid-auto-columns:86px;overflow-x:auto;padding:4px 4px 10px;overscroll-behavior-x:contain}#wcs .wcs-n b{font-size:20px}#wcs .wcs-n i{font-size:16px}#wcs .wcs-x{padding:0 12px;font-size:15px}#wcs .wcs-c{grid-template-columns:1fr auto}#wcs .wcs-h{grid-column:1/3;order:3}#wcs .wcs-b button{width:64px}}\
+#wcs.wcs-f{position:fixed;inset:0;z-index:2147483000;margin:0;padding:12px;background:#fff;overflow:hidden}\
+#wcs.wcs-f .wcs-m{height:100%;gap:10px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}\
+#wcs.wcs-f .wcs-l{max-width:none;min-height:0;grid-template-rows:auto minmax(0,1fr) auto;align-content:stretch}\
+#wcs.wcs-f .wcs-s{aspect-ratio:auto;height:100%;min-height:0}\
+#wcs.wcs-f canvas{touch-action:none}\
+#wcs.wcs-f .wcs-c{width:100%;max-width:720px;margin:0 auto}\
+#wcs.wcs-f .wcs-g{grid-auto-flow:column;grid-template-columns:none;grid-template-rows:auto;grid-auto-columns:86px;overflow-x:auto;padding:4px 4px 10px}\
+@media (max-height:560px){#wcs.wcs-f .wcs-g{display:none}#wcs.wcs-f .wcs-h{display:none}#wcs.wcs-f .wcs-l{grid-template-rows:auto minmax(0,1fr)}#wcs.wcs-f .wcs-c{position:absolute;left:12px;right:12px;bottom:12px;width:auto;max-width:none;display:flex;justify-content:space-between;pointer-events:none}#wcs.wcs-f .wcs-c button{pointer-events:auto}}\
+#wcs [hidden]{display:none}';
+
+function arrow(cls, name, d) { return '<button type="button" class="' + cls + '" aria-label="' + name + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg></button>'; }
+R.innerHTML = '<style>' + CSS + '</style><div class="wcs-m"><div class="wcs-l"><div class="wcs-t"><span class="wcs-n" aria-live="polite"><b>' + D.length + ' wheelchairs</b> <i></i></span><button type="button" class="wcs-x">Full screen</button></div>' +
+  '<div class="wcs-s"><canvas width="' + W + '" height="' + H + '" tabindex="0" role="slider" aria-label="Turn the chair" aria-valuemin="0" aria-valuemax="350" aria-valuenow="0"></canvas><span class="wcs-w" role="status">Loading\u2026</span></div>' +
+  '<div class="wcs-c"><span class="wcs-b">' + arrow('wcs-a', 'Turn left', 'M15 4L7 12l8 8') + arrow('wcs-z', 'Turn right', 'M9 4l8 8-8 8') + '</span><span class="wcs-h">Drag the chair to turn and tilt it</span><span class="wcs-b">' + arrow('wcs-u', 'Look from higher up', 'M4 15l8-8 8 8') + arrow('wcs-d', 'Look from lower down', 'M4 9l8 8 8-8') + '</span></div></div>' +
+  '<div class="wcs-g" role="group" aria-label="Choose a chair"></div></div>';
+
+function q(s) { return R.querySelector(s); }
+var cv = q('canvas'), x = cv.getContext('2d'), nm = q('.wcs-n b'), wh = q('.wcs-n i'), ms = q('.wcs-w'), g = q('.wcs-g'), fx = q('.wcs-x'), up = q('.wcs-u'), dn = q('.wcs-d');
+var old = document.createElement('canvas'); old.width = W; old.height = H;
+var ox = old.getContext('2d');
+var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches, thrift = !!(navigator.connection && navigator.connection.saveData);
+var FADE = 170, side = ['front', 'front right', 'right side', 'back right', 'back', 'back left', 'left side', 'front left'];
+
+var B = [], T = null, cur = -1, stop = null;    // buttons, sheet of small pictures, chair shown, how to cancel its downloads
+var sets = {};                                  // pictures of the current chair by height
+var pos = 0, to = 0;                            // turn: shown and wanted, in pictures
+var row = HOME, want = HOME;                    // height: shown and wanted
+var fade = 0, zoomWas = 1, lastK = -1, lastRow = -1, lastA = 1, raf = 0, t0 = 0, first = true, down = null, keen = false, slow = 0;
+
+function mod(v) { return ((v % N) + N) % N; }
+function now() { return performance.now(); }
+function ready(r) { return !!(sets[r] && sets[r].im); }
+
+/* ---------- drawing ---------- */
+function put(i, s) { x.drawImage(i, (W - W * s) / 2, (H - H * s) / 2, W * s, H * s); }
+function draw(t) {
+  if (!ready(row)) return;
+  var k = mod(Math.round(pos)), a = fade ? Math.min(1, Math.max(0, (t - fade) / FADE)) : 1, im = sets[row].im[k];
+  if (k === lastK && row === lastRow && a === 1 && lastA === 1) return;
+  if (!im.complete || !im.naturalWidth) return;
+  if (a === 1) { fade = 0; x.drawImage(im, 0, 0, W, H); }
+  else {
+    var e = a * a * (3 - 2 * a), s = Z[cur][row] / zoomWas;          // the picture with the smaller chair is enlarged, so the chair does not jump in size
+    put(old, s > 1 ? 1 + (s - 1) * e : 1);
+    x.globalAlpha = e; put(im, s < 1 ? 1 + (1 / s - 1) * (1 - e) : 1); x.globalAlpha = 1;
+  }
+  if (k !== lastK || row !== lastRow) {
+    cv.setAttribute('aria-valuenow', k * 10);
+    cv.setAttribute('aria-valuetext', side[Math.round(((47 + k * 10) % 360) / 45) % 8] + (P[row] > 60 ? ', from the top' : P[row] > 20 ? ', from above' : P[row] < 10 ? ', from the level of the wheels' : ''));
+    cv.setAttribute('data-row', row);
+  }
+  if (k !== lastK) for (var d = mod(k - lastK) < N / 2 ? 1 : -1, i = 1; i < 4; i++) { var f = sets[row].im[mod(k + d * i)]; if (f.decode) f.decode().catch(function () {}); }   // unpack the next pictures beforehand
+  lastK = k; lastRow = row; lastA = a;
+}
+function run(t) {
+  raf = 0;
+  var s = Math.min(.05, Math.max(0, (t - t0) / 1000)), d = to - pos;
+  t0 = t;
+  if (calm) pos = to; else pos += Math.max(-26 * s, Math.min(26 * s, d * Math.min(1, s * 9)));
+  if (Math.abs(to - pos) < .025) pos = to;
+  draw(t);
+  if (pos !== to || fade) raf = requestAnimationFrame(run);
+}
+function wake() { if (raf) return; t0 = now(); raf = requestAnimationFrame(run); }
+function go(v) { to = v; wake(); }
+function halt() { to = pos; }
+
+/* ---------- height ---------- */
+function marks() { up.setAttribute('aria-disabled', String(want === P.length - 1)); dn.setAttribute('aria-disabled', String(want === 0)); }
+function tilt(r) {
+  r = Math.max(0, Math.min(P.length - 1, r));
+  if (r === want) return;
+  want = r; marks(); follow();
+}
+function follow() {
+  var r = want;
+  while (r !== row && !ready(r)) r += r > row ? -1 : 1;
+  if (r !== row && ready(r)) {
+    ox.drawImage(cv, 0, 0); zoomWas = Z[cur][row]; row = r;
+    fade = calm ? 0 : now(); lastRow = -1; wake();
+  }
+  clearTimeout(slow);
+  if (want !== row) { need(want); slow = setTimeout(function () { if (want !== row && ready(row)) { ms.textContent = 'Loading\u2026'; ms.hidden = false; } }, 350); }
+  else if (ready(row)) ms.hidden = true;
+  if (keen) more();
+}
+
+/* ---------- downloading ---------- */
+function bytes(name, signal, good, bad, i) {
+  i = i || 0;
+  if (i === FROM.length) { bad(); return; }
+  fetch(FROM[i] + name, { signal: signal }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(function (b) {
+    if (i) FROM.unshift(FROM.splice(i, 1)[0]);
+    good(b);
+  }, function () { if (!signal.aborted) bytes(name, signal, good, bad, i + 1); });
+}
+function need(r) {
+  if (sets[r]) return;
+  var n = cur, s = sets[r] = {};
+  bytes('chair-' + ('0' + (n + 1)).slice(-2) + '-' + D[n][0] + '/' + P[r] + '.pack', stop.signal, function (b) {
+    if (cur !== n || sets[r] !== s) return;
+    var v = new DataView(b), o = N * 4, im = [], k, z;
+    for (k = 0; k < N; k++) { z = v.getUint32(k * 4, true); im.push(picture(new Blob([new Uint8Array(b, o, z)], { type: 'image/webp' }))); o += z; }
+    var a = im[mod(Math.round(pos))], show = function () { if (cur !== n) return; s.im = im; shown(r); };
+    if (a.decode) a.decode().then(show, show); else a.onload = show;
+  }, function () {
+    if (cur !== n) return;
+    delete sets[r];
+    if (r === HOME) ms.textContent = 'The pictures did not load. Please reload the page.';
+    else if (r === want) { clearTimeout(slow); want = row; marks(); ms.hidden = true; }
+  });
+}
+function picture(blob) {
+  var i = new Image(), u = URL.createObjectURL(blob);
+  i.addEventListener('load', function () { URL.revokeObjectURL(u); if (raf === 0) draw(now()); });
+  i.src = u;
+  return i;
+}
+function shown(r) {
+  if (r === HOME && lastRow === -1 && !fade) { ms.hidden = true; draw(now()); if (first) { first = false; intro(); } }
+  follow();
+}
+function more() {                               // quietly brings the other heights, nearest first
+  var far = touch || thrift ? 1 : P.length, r, b = -1, k;
+  for (k in sets) if (!sets[k].im) return;
+  for (r = 0; r < P.length; r++) if (!sets[r] && Math.abs(r - want) <= far && (b < 0 || Math.abs(r - want) < Math.abs(b - want))) b = r;
+  if (b >= 0) need(b);
+}
+function care() { if (keen) return; keen = true; if (ready(HOME)) more(); }
+q('.wcs-l').addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && !thrift) care(); });
+q('.wcs-l').addEventListener('pointerdown', care);
+q('.wcs-l').addEventListener('keydown', care);
+
+/* ---------- choosing a chair ---------- */
+function intro() {
+  if (calm || !window.IntersectionObserver) return;
+  var o = new IntersectionObserver(function (e) { if (!e.some(function (z) { return z.isIntersecting; })) return; o.disconnect(); if (!down && pos === 0) go(N); }, { threshold: .5 });
+  o.observe(cv);
+}
+function pick(n) {
+  if (n === cur) return;
+  if (stop) stop.abort();
+  stop = new AbortController();
+  clearTimeout(slow);
+  cur = n; sets = {}; keen = false; pos = to = 0; row = want = HOME; fade = 0; lastK = lastRow = -1; lastA = 1; marks();
+  B.forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === n)); });
+  nm.textContent = D[n][1];
+  wh.textContent = D[n][2];
+  cv.setAttribute('aria-label', D[n][1] + '. Turn the chair with the left and right arrow keys, tilt it with the up and down arrow keys');
+  x.clearRect(0, 0, W, H);
+  if (T) x.drawImage(T, (n % 6) * 240, Math.floor(n / 6) * 200, 240, 200, 0, 0, W, H);
+  ms.textContent = 'Loading\u2026';
+  ms.hidden = false;
+  need(HOME);
+}
+D.forEach(function (c, n) {
+  var b = document.createElement('button'), p = document.createElement('span'), t = document.createElement('span');
+  b.type = 'button'; b.title = c[1];
+  b.setAttribute('aria-label', c[1] + ', ' + c[2]);
+  b.setAttribute('aria-pressed', 'false');
+  p.className = 'wcs-p'; p.style.backgroundPosition = (n % 6) * 20 + '% ' + Math.floor(n / 6) * 25 + '%';
+  t.className = 'wcs-q'; t.textContent = c[3] || c[2];
+  b.appendChild(p); b.appendChild(t);
+  b.addEventListener('click', function () { pick(n); });
+  g.appendChild(b); B.push(b);
+});
+
+/* ---------- mouse and finger ---------- */
+cv.addEventListener('pointerdown', function (e) {
+  if (e.button || down) return;
+  halt();
+  down = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, p: pos, a: 0, h: 0, r: row, t: e.timeStamp, v: 0, ours: e.pointerType !== 'touch' || R.classList.contains('wcs-f') };
+  try { cv.setPointerCapture(e.pointerId); } catch (z) {}
+});
+cv.addEventListener('pointermove', function (e) {
+  if (!down) return;
+  var w = cv.clientWidth / N, h = Math.max(34, cv.clientHeight / 10), dx = e.clientX - down.x, dy = e.clientY - down.y, s = Math.max(1, e.timeStamp - down.t);
+  down.x = e.clientX; down.y = e.clientY; down.t = e.timeStamp;
+  if (!down.ours) {                             // a finger moving up or down scrolls the page: wait until it is clear that this is not the case
+    down.ours = Math.abs(e.clientX - down.x0) > 10 || Math.abs(e.clientY - down.y0) > 40;
+    dy = 0;
+  }
+  if (Math.abs(dx) >= Math.abs(dy) * .5) down.a += dx; else dx = 0;     // a hand never moves exactly along one axis: the smaller part is dropped
+  if (Math.abs(dy) >= Math.abs(dx) * .7) down.h += dy;
+  down.v = down.v * .5 + dx / w / s * 500;
+  pos = to = down.p + down.a / w;
+  var r = down.r + Math.round(down.h / h), c = Math.max(0, Math.min(P.length - 1, r));
+  if (r !== c) down.h = (c - down.r) * h + (r > c ? .49 : -.49) * h;     // past the last height: the way back starts at once
+  tilt(c);
+  if (fade) wake(); else draw(now());
+});
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) {
+  cv.addEventListener(n, function (e) {
+    if (!down) return;
+    if (n === 'pointercancel') { var b = down; down = null; tilt(b.r); go(Math.round(b.p)); return; }     // the browser took the gesture to scroll the page
+    var k = n === 'pointerup' ? Math.max(0, 1 - (e.timeStamp - down.t) / 90) : 0, v = Math.max(-50, Math.min(50, down.v));
+    down = null;
+    go(Math.round(pos + (calm ? 0 : v * k * .2)));
+  });
+});
+cv.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+/* ---------- keys and buttons ---------- */
+cv.addEventListener('keydown', function (e) {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  var turn = { ArrowRight: 1, ArrowLeft: -1 }[e.key], lift = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+  if (e.key === 'Home') { go(Math.round(to / N) * N); tilt(HOME); }
+  else if (turn) go(Math.round(to) + turn);
+  else if (lift) tilt(want + lift);
+  else return;
+  e.preventDefault();
+});
+function hold(b, click, again, every) {
+  var tm = 0, held = false, rest = -9999;
+  function end() { if (!tm) return; clearTimeout(tm); clearInterval(tm); tm = 0; if (held) rest = now(); held = false; }
+  b.addEventListener('pointerdown', function (e) { if (e.button) return; end(); tm = setTimeout(function () { held = true; tm = setInterval(again, every); }, 350); });
+  ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(function (n) { b.addEventListener(n, end); });
+  b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  b.addEventListener('click', function () { if (now() - rest < 300) return; click(); });
+}
+[['.wcs-a', -1], ['.wcs-z', 1]].forEach(function (z) { hold(q(z[0]), function () { go(Math.round(to) + z[1] * 3); }, function () { go(Math.round(to) + z[1]); }, 70); });
+[[up, 1], [dn, -1]].forEach(function (z) { hold(z[0], function () { tilt(want + z[1]); }, function () { tilt(want + z[1]); }, 260); });
+
+/* ---------- full screen ---------- */
+function full(on) {
+  R.classList.toggle('wcs-f', on);
+  fx.textContent = on ? 'Close' : 'Full screen';
+  document.documentElement.style.overflow = on ? 'hidden' : '';
+  hint(on);
+  if (on && B[cur]) B[cur].scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+function hint(on) {
+  var one = P.length < 2;                        // only one height so far: no tilting
+  q('.wcs-b:last-child').hidden = one;
+  q('.wcs-h').textContent = !touch ? (one ? 'Drag the chair to turn it' : 'Drag the chair to turn and tilt it') : one ? 'Swipe the chair sideways to turn it' : on ? 'Swipe the chair to turn and tilt it' : 'Swipe sideways to turn the chair, use the arrows to tilt it';
+}
+fx.addEventListener('click', function () {
+  var on = !R.classList.contains('wcs-f');
+  full(on);
+  if (on) { if (R.requestFullscreen) R.requestFullscreen().catch(function () {}); }
+  else if (document.fullscreenElement) document.exitFullscreen();
+});
+document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement) full(false); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && R.classList.contains('wcs-f')) full(false); });
+
+/* ---------- start ---------- */
+hint(false); marks();
+function sheet(i) {
+  if (i === FROM.length) { pick(0); return; }
+  var im = new Image(), d = FROM[i];
+  im.onload = function () { T = im; R.style.setProperty('--wcs-t', 'url("' + im.src + '")'); pick(0); };
+  im.onerror = function () { sheet(i + 1); };
+  im.src = d + 'chairs-thumbs.jpg';
+}
+if (window.IntersectionObserver) {
+  var o = new IntersectionObserver(function (e) { if (!e.some(function (z) { return z.isIntersecting; })) return; o.disconnect(); sheet(0); }, { rootMargin: '600px' });
+  o.observe(R);
+} else sheet(0);
+})();
