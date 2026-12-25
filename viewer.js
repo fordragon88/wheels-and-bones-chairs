@@ -65,6 +65,7 @@ function q(s) { return R.querySelector(s); }
 var cv = q('canvas'), x = cv.getContext('2d'), nm = q('.wcs-n b'), wh = q('.wcs-n i'), ms = q('.wcs-w'), g = q('.wcs-g'), fx = q('.wcs-x'), up = q('.wcs-u'), dn = q('.wcs-d');
 var old = document.createElement('canvas'); old.width = W; old.height = H;
 var ox = old.getContext('2d');
+var CW = W, CH = H;                             // canvas; on the whole screen it is larger than the picture, whose edges are then continued to the sides
 var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches, thrift = !!(navigator.connection && navigator.connection.saveData);
 var FADE = 170, side = ['front', 'front right', 'right side', 'back right', 'back', 'back left', 'left side', 'front left'];
 
@@ -79,16 +80,43 @@ function now() { return performance.now(); }
 function ready(r) { return !!(sets[r] && sets[r].im); }
 
 /* ---------- drawing ---------- */
-function put(i, s) { x.drawImage(i, (W - W * s) / 2, (H - H * s) / 2, W * s, H * s); }
+function strip(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+var lie = strip(40, 1), stand = strip(1, 40);
+function band(i, a, b, c, d, l, t, w, h) {       // the edge of the picture goes through a very small canvas first: that evens out its grain, which would become stripes
+  var m = c > d ? lie : stand, z = m.getContext('2d');
+  z.imageSmoothingQuality = 'high';
+  z.drawImage(i, a, b, c, d, 0, 0, m.width, m.height);
+  x.drawImage(m, l, t, w, h);
+}
+function put(i, s, a, b, c, d) {                 // picture (or its part a, b, c, d) in the middle, its edges continued to the edges of the canvas
+  if (!c) { a = b = 0; c = W; d = H; }
+  var w = W * s, h = H * s, l = (CW - w) / 2, t = (CH - h) / 2;
+  if (l >= 1) { band(i, a, b, 2, d, 0, t, l + 1, h); band(i, a + c - 2, b, 2, d, CW - l - 1, t, l + 1, h); }
+  if (t >= 1) { band(i, a, b, c, 2, l, 0, w, t + 1); band(i, a, b + d - 2, c, 2, l, CH - t - 1, w, t + 1); }
+  x.drawImage(i, a, b, c, d, l, t, w, h);
+}
+function preview() {
+  x.clearRect(0, 0, CW, CH);
+  if (T && cur >= 0) put(T, 1, (cur % 6) * 240, Math.floor(cur / 6) * 200, 240, 200);
+}
+function fit() {
+  var b = q('.wcs-s'), k = R.classList.contains('wcs-f') && b.clientHeight > 40 ? b.clientWidth / b.clientHeight * H / W : 1;
+  var w = k > 1 ? W + 2 * Math.round(W * (k - 1) / 2) : W, h = k < 1 ? H + 2 * Math.round(H * (1 / k - 1) / 2) : H;
+  if (w === CW && h === CH) return;
+  cv.width = old.width = CW = w;
+  cv.height = old.height = CH = h;
+  fade = 0; lastRow = -1;
+  if (ready(row)) draw(now()); else preview();
+}
 function draw(t) {
   if (!ready(row)) return;
   var k = mod(Math.round(pos)), a = fade ? Math.min(1, Math.max(0, (t - fade) / FADE)) : 1, im = sets[row].im[k];
   if (k === lastK && row === lastRow && a === 1 && lastA === 1) return;
   if (!im.complete || !im.naturalWidth) return;
-  if (a === 1) { fade = 0; x.drawImage(im, 0, 0, W, H); }
+  if (a === 1) { fade = 0; put(im, 1); }
   else {
-    var e = a * a * (3 - 2 * a), s = Z[cur][row] / zoomWas;          // the picture with the smaller chair is enlarged, so the chair does not jump in size
-    put(old, s > 1 ? 1 + (s - 1) * e : 1);
+    var e = a * a * (3 - 2 * a), s = Z[cur][row] / zoomWas, o = s > 1 ? 1 + (s - 1) * e : 1;   // the picture with the smaller chair is enlarged, so the chair does not jump in size
+    x.drawImage(old, (CW - CW * o) / 2, (CH - CH * o) / 2, CW * o, CH * o);
     x.globalAlpha = e; put(im, s < 1 ? 1 + (1 / s - 1) * (1 - e) : 1); x.globalAlpha = 1;
   }
   if (k !== lastK || row !== lastRow) {
@@ -194,8 +222,7 @@ function pick(n) {
   nm.textContent = D[n][1];
   wh.textContent = D[n][2];
   cv.setAttribute('aria-label', D[n][1] + '. Turn the chair with the left and right arrow keys, tilt it with the up and down arrow keys');
-  x.clearRect(0, 0, W, H);
-  if (T) x.drawImage(T, (n % 6) * 240, Math.floor(n / 6) * 200, 240, 200, 0, 0, W, H);
+  preview();
   ms.textContent = 'Loading\u2026';
   ms.hidden = false;
   need(HOME);
@@ -275,7 +302,7 @@ function full(on) {
   R.classList.toggle('wcs-f', on);
   fx.textContent = on ? 'Close' : 'Full screen';
   document.documentElement.style.overflow = on ? 'hidden' : '';
-  hint(on);
+  hint(on); fit();
   if (on && B[cur]) B[cur].scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 function hint(on) {
@@ -294,6 +321,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && R.
 
 /* ---------- start ---------- */
 hint(false); marks();
+if (window.ResizeObserver) new ResizeObserver(fit).observe(q('.wcs-s')); else window.addEventListener('resize', fit);
 function sheet(i) {
   if (i === FROM.length) { pick(0); return; }
   var im = new Image(), d = FROM[i];
