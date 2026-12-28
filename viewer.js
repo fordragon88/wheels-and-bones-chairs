@@ -1,4 +1,4 @@
-/* Wheelchairs of the game "Wheels & Bones" for openassistivetech.org, 2026-12-28 07:20.
+/* Wheelchairs of the game "Wheels & Bones" for openassistivetech.org, 2026-12-28 23:38.
    Puts a frame with the 3D viewer (folder 3d) into <div id="wcs"></div>; its button opens the fitting room (folder fitting) in the same frame.
    A browser that cannot show 3D gets pictures instead: every chair is rendered from 36 sides at several heights. */
 (function () {
@@ -7,7 +7,7 @@ var R = document.getElementById('wcs');
 if (!R || R.getAttribute('data-on')) return;
 R.setAttribute('data-on', '1');
 
-var D = [["quickie2","Quickie 2","Wolf"],["exelle","Exelle Junior","Tilly"],["trident","Drive Trident HD","Grund"],["jazzy614","Pride Jazzy 614","Gorynych"],["x8","Extreme X8","Leshy"],["edge4","Quantum Edge 4","Zix"],["whill","WHILL Model C2","Saira"],["iris","Zippie Iris","Iskra"],["focuscr","Ki Mobility Focus CR","Agatha"],["cross6","Etac Cross 6","Ivushka"],["pulse6","Quickie Pulse 6","Brenna"],["victory","Pride Victory 10","Snowman"],["ski","Wolturnus Amasis Skiing","Thorvald"],["levo","Levo C3","Nutcracker"],["apex","Motion Composites APEX","Snowflake"],["bounder","Bounder Plus","Dereza the Goat"],["noir","Progeo Noir 2.0","Gra"],["ego","Progeo Ego","Aelin"],["aeroz","TiLite Aero Z","Yuki"],["x3","Panthera X3","Olga"],["inv9000","Invacare 9000 XT","Martin"],["m3","Permobil M3 Corpus","Mora"],["f5","Permobil F5 Corpus","Matilda"],["xdt","Invacare 9000 XDT","Bomm"],["q6edge2","Quantum Q6 Edge 2","Draculescu"],["nitrum","Quickie Nitrum + e-motion","Seneb"],["d100","Vermeiren D100","Baba Yaga"],["q6edge","Quantum Q6 Edge","Wheelwrights' Guild","Guild"],["edge4b","Quantum Edge 4, seat lowered","Wheelwrights' Guild","Guild"],["allcourt","RGK All Court","Koschei"]];                 // chair: folder, name, who uses it, short name for the small picture
+var D = [["quickie2","Quickie 2","Quickie 2"],["exelle","Progeo Exelle Junior","Exelle"],["trident","Drive Trident HD","Trident HD"],["jazzy614","Pride Jazzy 614","Jazzy 614"],["x8","Magic Mobility Extreme X8","Extreme X8"],["edge4","Quantum Edge 4","Edge 4"],["whill","WHILL Model C2","Model C2"],["iris","Zippie Iris","Zippie Iris"],["focuscr","Ki Mobility Focus CR","Focus CR"],["cross6","Etac Cross 6","Cross 6"],["pulse6","Quickie Pulse 6","Pulse 6"],["victory","Pride Victory 10","Victory 10"],["ski","Wolturnus Amasis Skiing","Amasis"],["levo","Levo C3","Levo C3"],["apex","Motion Composites APEX","APEX"],["bounder","Bounder Plus","Bounder"],["noir","Progeo Noir 2.0","Noir 2.0"],["ego","Progeo Ego","Ego"],["aeroz","TiLite Aero Z","Aero Z"],["x3","Panthera X3","Panthera X3"],["inv9000","Invacare 9000 XT","9000 XT"],["m3","Permobil M3 Corpus","M3 Corpus"],["f5","Permobil F5 Corpus","F5 Corpus"],["xdt","Invacare 9000 XDT","9000 XDT"],["q6edge2","Quantum Q6 Edge 2","Q6 Edge 2"],["nitrum","Quickie Nitrum + e-motion","Nitrum"],["d100","Vermeiren D100","D100"],["q6edge","Quantum Q6 Edge","Q6 Edge"],["edge4b","Quantum Edge 4, seat lowered","Edge 4, low"],["allcourt","RGK All Court","All Court"]];                 // chair: folder, name, short name for the small picture
 var P = [14,34,54,74];                 // heights of the camera, degrees above the floor (below zero: from underneath)
 var Z = [[1.0,0.863,0.832,0.927],[1.0,0.847,0.815,0.888],[1.0,0.893,0.898,1.019],[1.0,0.933,0.983,1.176],[1.0,0.907,0.919,1.027],[1.0,0.985,1.091,1.332],[1.0,0.882,0.869,0.958],[1.0,0.831,0.795,0.844],[1.0,0.882,0.85,0.815],[1.0,0.83,0.784,0.847],[1.0,0.949,1.002,1.192],[1.0,0.817,0.758,0.804],[1.0,0.949,0.829,0.801],[1.0,0.974,1.065,1.297],[1.0,0.888,0.889,0.975],[1.0,0.883,0.885,1.006],[1.0,0.898,0.901,0.979],[1.0,0.896,0.891,0.984],[1.0,0.894,0.846,0.89],[1.0,0.889,0.868,0.931],[1.0,0.847,0.797,0.849],[1.0,0.95,1.014,1.184],[1.0,0.953,1.011,1.149],[1.0,0.831,0.789,0.852],[1.0,0.926,0.936,1.083],[1.0,0.891,0.89,0.992],[1.0,0.872,0.828,0.881],[1.0,0.91,0.934,1.091],[1.0,0.952,1.012,1.158],[1.0,0.886,0.879,0.946]];                 // how large each chair is at each height
 var HOME = 0, N = 36, W = 720, H = 600;
@@ -99,8 +99,7 @@ var CSS = '\
 #wcs .wcs-l{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);width:100%;max-width:720px;margin:0 auto;align-content:start}\
 #wcs .wcs-t{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:44px}\
 #wcs .wcs-n{display:block;min-width:0}\
-#wcs .wcs-n b{font-size:24px;font-weight:700;line-height:1.15;margin-right:8px}\
-#wcs .wcs-n i{font-style:normal;font-size:18px;color:#4a5a67;white-space:nowrap}\
+#wcs .wcs-n b{font-size:24px;font-weight:700;line-height:1.15}\
 #wcs .wcs-s{display:block;position:relative;width:100%;aspect-ratio:6/5;border-radius:12px;overflow:hidden;background:#e1e1e3}\
 #wcs canvas{display:block;width:100%;height:100%;max-width:none;object-fit:contain;cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}\
 #wcs canvas:active{cursor:grabbing}\
@@ -128,7 +127,7 @@ var CSS = '\
 #wcs .wcs-p{display:block;aspect-ratio:6/5;background:#e1e1e3 var(--wcs-t,none) 0 0/600% 500% no-repeat}\
 #wcs .wcs-q{display:block;padding:4px 2px 5px;font-size:13px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\
 @container (min-width:1000px){#wcs .wcs-m{grid-template-columns:minmax(0,720px) minmax(424px,1fr);gap:20px}#wcs .wcs-g{grid-template-columns:repeat(5,minmax(0,1fr))}#wcs .wcs-q{font-size:12px;padding:4px 0 5px}}\
-@container (max-width:559px){#wcs .wcs-g{grid-auto-flow:column;grid-template-columns:none;grid-template-rows:repeat(2,auto);grid-auto-columns:86px;overflow-x:auto;padding:4px 4px 10px;overscroll-behavior-x:contain}#wcs .wcs-n b{font-size:20px}#wcs .wcs-n i{font-size:16px}#wcs .wcs-x{padding:0 12px;font-size:15px}#wcs .wcs-c{grid-template-columns:1fr auto}#wcs .wcs-h{grid-column:1/3;order:3}#wcs .wcs-b button{width:64px}}\
+@container (max-width:559px){#wcs .wcs-g{grid-auto-flow:column;grid-template-columns:none;grid-template-rows:repeat(2,auto);grid-auto-columns:86px;overflow-x:auto;padding:4px 4px 10px;overscroll-behavior-x:contain}#wcs .wcs-n b{font-size:20px}#wcs .wcs-x{padding:0 12px;font-size:15px}#wcs .wcs-c{grid-template-columns:1fr auto}#wcs .wcs-h{grid-column:1/3;order:3}#wcs .wcs-b button{width:64px}}\
 #wcs.wcs-f{position:fixed;inset:0;z-index:2147483000;margin:0;padding:12px;background:#fff;overflow:hidden}\
 #wcs.wcs-f .wcs-m{height:100%;gap:10px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}\
 #wcs.wcs-f .wcs-l{max-width:none;min-height:0;grid-template-rows:auto minmax(0,1fr) auto;align-content:stretch}\
@@ -143,13 +142,13 @@ var CSS = '\
 #wcs [hidden],#wcs a.wcs-k[hidden]{display:none}';
 
 function arrow(cls, name, d) { return '<button type="button" class="' + cls + '" aria-label="' + name + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg></button>'; }
-R.innerHTML = '<style>' + CSS + '</style><div class="wcs-m"><div class="wcs-l"><div class="wcs-t"><span class="wcs-n" aria-live="polite"><b>' + D.length + ' wheelchairs</b> <i></i></span><button type="button" class="wcs-x">Full screen</button></div>' +
+R.innerHTML = '<style>' + CSS + '</style><div class="wcs-m"><div class="wcs-l"><div class="wcs-t"><span class="wcs-n" aria-live="polite"><b>' + D.length + ' wheelchairs</b></span><button type="button" class="wcs-x">Full screen</button></div>' +
   '<div class="wcs-s"><canvas width="' + W + '" height="' + H + '" tabindex="0" role="slider" aria-label="Turn the chair" aria-valuemin="0" aria-valuemax="350" aria-valuenow="0"></canvas><span class="wcs-w" role="status">Loading\u2026</span></div>' +
   '<div class="wcs-c"><span class="wcs-b">' + arrow('wcs-a', 'Turn left', 'M15 4L7 12l8 8') + arrow('wcs-z', 'Turn right', 'M9 4l8 8-8 8') + '</span><span class="wcs-h">Drag the chair to turn and tilt it</span><span class="wcs-b">' + arrow('wcs-u', 'Look from higher up', 'M4 15l8-8 8 8') + arrow('wcs-d', 'Look from lower down', 'M4 9l8 8 8-8') + '</span></div><a class="wcs-k" hidden></a></div>' +
   '<div class="wcs-g" role="group" aria-label="Choose a chair"></div></div>';
 
 function q(s) { return R.querySelector(s); }
-var cv = q('canvas'), x = cv.getContext('2d'), nm = q('.wcs-n b'), wh = q('.wcs-n i'), ms = q('.wcs-w'), g = q('.wcs-g'), fx = q('.wcs-x'), up = q('.wcs-u'), dn = q('.wcs-d');
+var cv = q('canvas'), x = cv.getContext('2d'), nm = q('.wcs-n b'), ms = q('.wcs-w'), g = q('.wcs-g'), fx = q('.wcs-x'), up = q('.wcs-u'), dn = q('.wcs-d');
 var old = document.createElement('canvas'); old.width = W; old.height = H;
 var ox = old.getContext('2d');
 var CW = W, CH = H;                             // canvas; on the whole screen it is larger than the picture, whose edges are then continued to the sides
@@ -309,7 +308,6 @@ function pick(n) {
   cur = n; sets = {}; keen = false; pos = to = 0; row = want = HOME; fade = 0; lastK = lastRow = -1; lastA = 1; marks();
   B.forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === n)); });
   nm.textContent = D[n][1];
-  wh.textContent = D[n][2];
   cv.setAttribute('aria-label', D[n][1] + '. Turn the chair with the left and right arrow keys, tilt it with the up and down arrow keys');
   preview(); toFitting();
   ms.textContent = 'Loading\u2026';
@@ -319,10 +317,10 @@ function pick(n) {
 D.forEach(function (c, n) {
   var b = document.createElement('button'), p = document.createElement('span'), t = document.createElement('span');
   b.type = 'button'; b.title = c[1];
-  b.setAttribute('aria-label', c[1] + ', ' + c[2]);
+  b.setAttribute('aria-label', (n + 1) + '. ' + c[1]);
   b.setAttribute('aria-pressed', 'false');
   p.className = 'wcs-p'; p.style.backgroundPosition = (n % 6) * 20 + '% ' + Math.floor(n / 6) * 25 + '%';
-  t.className = 'wcs-q'; t.textContent = c[3] || c[2].replace(/ the .*/, '');      // Dereza the Goat: the full name does not fit under a small picture
+  t.className = 'wcs-q'; t.textContent = c[2];      // the full name does not fit under a small picture
   b.appendChild(p); b.appendChild(t);
   b.addEventListener('click', function () { pick(n); });
   g.appendChild(b); B.push(b);
