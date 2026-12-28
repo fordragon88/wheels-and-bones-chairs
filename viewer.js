@@ -1,6 +1,6 @@
-/* Wheelchairs of the game "Wheels & Bones" for openassistivetech.org, 2026-12-28 05:25.
-   Puts a frame with the 3D viewer (folder 3d) into <div id="wcs"></div>. A browser that cannot show 3D gets pictures instead:
-   every chair is rendered from 36 sides at several heights. */
+/* Wheelchairs of the game "Wheels & Bones" for openassistivetech.org, 2026-12-28 06:48.
+   Puts a frame with the 3D viewer (folder 3d) into <div id="wcs"></div>; its button opens the fitting room (folder fitting) in the same frame.
+   A browser that cannot show 3D gets pictures instead: every chair is rendered from 36 sides at several heights. */
 (function () {
 'use strict';
 var R = document.getElementById('wcs');
@@ -15,49 +15,79 @@ var me = document.currentScript && document.currentScript.src ? document.current
 var HERE = me || 'https://fordragon88.github.io/wheels-and-bones-chairs/', FROM = [HERE, 'https://raw.githubusercontent.com/fordragon88/wheels-and-bones-chairs/main/'];
 
 /* ---------- 3D models ---------- */
-function able() {                                // a video card with WebGL 2; without one 3D would move in jerks, the pictures turn smoothly
+function able(any) {                             // a video card with WebGL 2; without one 3D would move in jerks, the pictures turn smoothly. any: 3D will do even if slow
   if (!window.DecompressionStream || !window.IntersectionObserver || !window.ResizeObserver) return false;
   try {
-    var c = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+    var c = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: !any });
     var yes = !!c && !!(c.getExtension('EXT_color_buffer_float') || c.getExtension('EXT_color_buffer_half_float')), l = c && c.getExtension('WEBGL_lose_context');
     var n = c ? String(c.getParameter(c.RENDERER)) : '', i = /^webkit/i.test(n) && c.getExtension('WEBGL_debug_renderer_info');
     if (i) n = String(c.getParameter(i.UNMASKED_RENDERER_WEBGL));
     if (l) l.loseContext();
-    return yes && !/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n);     // no real video card behind it
+    return yes && (any || !/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n));     // no real video card behind it
   } catch (z) { return false; }
 }
-function models() {
-  var F = document.createElement('iframe'), alive = false, wide = false, tm = 0, ask = /^#[a-z0-9]{2,12}$/.test(location.hash) ? location.hash : '';
-  R.innerHTML = '<style>#wcs{display:block;min-height:0;margin:20px 0}' +
-    '#wcs .wcs-v{position:relative;height:78vh;min-height:520px;max-height:860px;border-radius:12px;overflow:hidden;background:#dfe4ea;color:#14202a;display:flex;align-items:center;justify-content:center;font-size:18px}' +
-    '#wcs iframe{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;display:block}' +
-    '#wcs iframe.wcs-w{position:fixed;z-index:2147483000;background:#0c0d12}</style><div class="wcs-v"><span>Loading the 3D models\u2026</span></div>';
+var ROOM = /^#chair=([a-z0-9]{2,12})(&[a-z]+=[\w.%-]*)*$/, ONE = /^#([a-z0-9]{2,12})$/;     // the address of the page may name a chair or a whole setup of the fitting room
+function asked() {                               // the chair it names; other links inside the page are not ours
+  var m = ROOM.exec(location.hash) || ONE.exec(location.hash);
+  return m && D.some(function (c) { return c[0] === m[1]; }) ? m[1] : '';
+}
+var BOX = '#wcs .wcs-v{position:relative;height:78vh;min-height:520px;max-height:860px;border-radius:12px;overflow:hidden;background:#dfe4ea;color:#14202a;display:flex;align-items:center;justify-content:center;font-size:18px}' +
+  '#wcs .wcs-v.wcs-r{height:max(78vh,min(98vh,700px));height:max(78vh,min(98svh,700px))}' +      // the fitting room has more to show: in a low window it takes a little more height
+  '@media(max-width:640px){#wcs .wcs-v.wcs-r{height:max(78vh,min(100vh,760px));height:max(78vh,min(100svh,760px))}}' +
+  '#wcs iframe{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;display:block}' +
+  '#wcs iframe.wcs-y{position:fixed;z-index:2147483000;background:#0c0d12}';
+function frame(src, fail, home) {                // fail(): nothing came. home(chair): the way back from the fitting room if it was opened from the pictures
+  var V = document.createElement('div'), F = document.createElement('iframe'), said = false, wide = false, tm = 0;
+  V.className = home ? 'wcs-v wcs-r' : 'wcs-v'; V.innerHTML = '<span>Loading the 3D models\u2026</span>';
   F.title = 'Wheelchairs in 3D';
-  F.setAttribute('allow', 'fullscreen'); F.setAttribute('allowfullscreen', '');
+  F.setAttribute('allow', 'fullscreen; clipboard-write'); F.setAttribute('allowfullscreen', '');
+  function say(what) { F.contentWindow.postMessage(what, '*'); }
   function grow(on) {                            // iPhone has no full screen for frames: the frame itself takes the whole window
-    wide = on; F.className = on ? 'wcs-w' : '';
+    wide = on; F.className = on ? 'wcs-y' : '';
     document.documentElement.style.overflow = on ? 'hidden' : '';
-    F.contentWindow.postMessage({ wcs: on ? 'grown' : 'shrunk' }, '*');
+    if (!on && document.fullscreenElement) document.exitFullscreen().catch(function () {});      // the browser's own full screen may outlive the page that asked for it
+    say({ wcs: on ? 'grown' : 'shrunk' });
   }
-  function plain() {                             // 3D did not start: pictures
+  function end(then, id) {
     clearTimeout(tm);
-    window.removeEventListener('message', hear); document.removeEventListener('keydown', key);
+    window.removeEventListener('message', hear); document.removeEventListener('keydown', key); window.removeEventListener('hashchange', turn);
     if (wide) document.documentElement.style.overflow = '';
-    R.innerHTML = ''; pictures();
+    V.remove(); then(id);
+  }
+  function plain() { end(fail); }
+  function near() { if (!wide) V.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+  function seat(room) {                          // which of the two pages is in the frame now
+    var was = V.className;
+    F.title = room ? 'Fitting room' : 'Wheelchairs in 3D';
+    V.className = room ? 'wcs-v wcs-r' : 'wcs-v';
+    if (room && V.className !== was) near();     // only on the way in: the page also says "alive" when it had to start again
   }
   function hear(e) {
-    var m = e.source === F.contentWindow && e.data && e.data.wcs;
-    if (m === 'alive') { alive = true; clearTimeout(tm); }
+    var d = e.source === F.contentWindow && e.data, m = d && d.wcs;
+    if (m === 'alive') { said = true; clearTimeout(tm); seat(!!d.room); say({ wcs: 'page', at: location.href.split('#')[0] }); if (wide) say({ wcs: 'grown' }); }
+    else if (m === 'here') clearTimeout(tm);
     else if (m === 'fail') plain();
+    else if (m === 'home') { if (home) end(home, d.id); }
     else if (m === 'grow') grow(true);
     else if (m === 'shrink') grow(false);
   }
   function key(e) { if (e.key === 'Escape' && wide) grow(false); }
-  window.addEventListener('message', hear); document.addEventListener('keydown', key);
-  F.addEventListener('load', function () { if (alive) return; clearTimeout(tm); tm = setTimeout(plain, 5000); });     // something has come, but not our page
+  function turn() { if (asked()) { F.contentWindow.location.replace(HERE + there()); near(); } }      // another link was put into the address bar of the same tab
+  window.addEventListener('message', hear); document.addEventListener('keydown', key); if (!home) window.addEventListener('hashchange', turn);
+  F.addEventListener('load', function () {       // our pages say "alive" before they have loaded. A new # for the page that is there already brings "load" alone, so it is asked; a page that is not ours will not answer
+    var ours = said; said = false; if (ours) return;
+    clearTimeout(tm); tm = setTimeout(plain, 5000); say({ wcs: 'ask' });
+  });
   tm = setTimeout(plain, 45000);
-  F.src = FROM[0] + '3d/?embed=1' + ask;
-  R.querySelector('.wcs-v').appendChild(F);
+  F.src = HERE + src;                            // pages open only from here, the spare address gives files
+  V.appendChild(F); R.appendChild(V);
+  if (home) near();
+  return function () { end(home); };
+}
+function there() { return (asked() && ROOM.test(location.hash) ? 'fitting/' : '3d/') + '?embed=1' + (asked() ? location.hash : ''); }
+function models() {
+  R.innerHTML = '<style>#wcs{display:block;min-height:0;margin:20px 0}' + BOX + '</style>';
+  frame(there(), function () { R.innerHTML = ''; pictures(); });
 }
 
 /* ---------- pictures ---------- */
@@ -108,12 +138,14 @@ var CSS = '\
 #wcs.wcs-f .wcs-c{width:100%;max-width:720px;margin:0 auto}\
 #wcs.wcs-f .wcs-g{grid-auto-flow:column;grid-template-columns:none;grid-template-rows:auto;grid-auto-columns:86px;overflow-x:auto;padding:4px 4px 10px}\
 @media (max-height:560px){#wcs.wcs-f .wcs-g{display:none}#wcs.wcs-f .wcs-h{display:none}#wcs.wcs-f .wcs-l{grid-template-rows:auto minmax(0,1fr)}#wcs.wcs-f .wcs-c{position:absolute;left:12px;right:12px;bottom:12px;width:auto;max-width:none;display:flex;justify-content:space-between;pointer-events:none}#wcs.wcs-f .wcs-c button{pointer-events:auto}}\
+#wcs.wcs-3{container-type:normal}\
+' + BOX + '\
 #wcs [hidden],#wcs a.wcs-k[hidden]{display:none}';
 
 function arrow(cls, name, d) { return '<button type="button" class="' + cls + '" aria-label="' + name + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg></button>'; }
 R.innerHTML = '<style>' + CSS + '</style><div class="wcs-m"><div class="wcs-l"><div class="wcs-t"><span class="wcs-n" aria-live="polite"><b>' + D.length + ' wheelchairs</b> <i></i></span><button type="button" class="wcs-x">Full screen</button></div>' +
   '<div class="wcs-s"><canvas width="' + W + '" height="' + H + '" tabindex="0" role="slider" aria-label="Turn the chair" aria-valuemin="0" aria-valuemax="350" aria-valuenow="0"></canvas><span class="wcs-w" role="status">Loading\u2026</span></div>' +
-  '<div class="wcs-c"><span class="wcs-b">' + arrow('wcs-a', 'Turn left', 'M15 4L7 12l8 8') + arrow('wcs-z', 'Turn right', 'M9 4l8 8-8 8') + '</span><span class="wcs-h">Drag the chair to turn and tilt it</span><span class="wcs-b">' + arrow('wcs-u', 'Look from higher up', 'M4 15l8-8 8 8') + arrow('wcs-d', 'Look from lower down', 'M4 9l8 8 8-8') + '</span></div><a class="wcs-k" target="_blank" rel="noopener" hidden></a></div>' +
+  '<div class="wcs-c"><span class="wcs-b">' + arrow('wcs-a', 'Turn left', 'M15 4L7 12l8 8') + arrow('wcs-z', 'Turn right', 'M9 4l8 8-8 8') + '</span><span class="wcs-h">Drag the chair to turn and tilt it</span><span class="wcs-b">' + arrow('wcs-u', 'Look from higher up', 'M4 15l8-8 8 8') + arrow('wcs-d', 'Look from lower down', 'M4 9l8 8 8-8') + '</span></div><a class="wcs-k" hidden></a></div>' +
   '<div class="wcs-g" role="group" aria-label="Choose a chair"></div></div>';
 
 function q(s) { return R.querySelector(s); }
@@ -297,12 +329,24 @@ D.forEach(function (c, n) {
 });
 
 /* ---------- fitting room: the button is shown if that page is there, and the page itself says which chairs it has ---------- */
-var rooms = [], kn = q('.wcs-k');
+var rooms = [], kn = q('.wcs-k'), gift = asked() && ROOM.test(location.hash) && location.hash.indexOf('&') > 0 ? location.hash : '';      // gift: the address names a whole setup
 function toFitting() {
   var here = cur >= 0 && rooms.indexOf(D[cur][0]) >= 0, t = 'Fitting room: ' + (here ? 'try other backs on this wheelchair' : 'available for ' + rooms.length + ' other wheelchairs');
-  kn.hidden = !rooms.length; kn.href = HERE + 'fitting/' + (here ? '#chair=' + D[cur][0] : ''); kn.className = 'wcs-k' + (here ? '' : ' wcs-o'); kn.textContent = t; kn.setAttribute('aria-label', t + '. Opens in a new tab');
+  kn.hidden = !rooms.length; kn.href = HERE + 'fitting/' + (here ? '#chair=' + D[cur][0] : ''); kn.className = 'wcs-k' + (here ? '' : ' wcs-o'); kn.textContent = t;
 }
-fetch(HERE + 'fitting/chairs.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { rooms = a; toFitting(); }, function () {});
+function enter(ask, step) {                      // the fitting room takes the place of the pictures; its way back brings them again. step: so does the Back button of the browser
+  var m = q('.wcs-m'), out;
+  function back() { out(); }
+  function leave(id) {
+    window.removeEventListener('popstate', back); if (history.state && history.state.wcs) history.back();
+    R.classList.remove('wcs-3'); m.hidden = false; if (id) D.forEach(function (c, n) { if (c[0] === id) pick(n); }); if (R.getBoundingClientRect().top < 0) R.scrollIntoView();
+  }
+  R.classList.add('wcs-3'); m.hidden = true;
+  if (step) { history.pushState({ wcs: 1 }, ''); window.addEventListener('popstate', back); }
+  out = frame('fitting/?embed=1&home=1' + ask, function () { rooms = []; toFitting(); leave(); }, function (id) { leave(id); kn.focus({ preventScroll: true }); });
+}
+kn.addEventListener('click', function (e) { if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); enter(kn.hash, true); });
+if (able(true)) fetch(HERE + 'fitting/chairs.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { rooms = a; toFitting(); if (gift && a.length) enter(gift); }, function () {});
 
 /* ---------- mouse and finger ---------- */
 cv.addEventListener('pointerdown', function (e) {
@@ -386,12 +430,14 @@ document.addEventListener('fullscreenchange', function () { if (!document.fullsc
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && R.classList.contains('wcs-f')) full(false); });
 
 /* ---------- start ---------- */
+var START = 0;
+D.forEach(function (c, n) { if (c[0] === asked()) START = n; });
 hint(false); marks();
 if (window.ResizeObserver) new ResizeObserver(fit).observe(q('.wcs-s')); else window.addEventListener('resize', fit);
 function sheet(i) {
-  if (i === FROM.length) { pick(0); return; }
+  if (i === FROM.length) { pick(START); return; }
   var im = new Image(), d = FROM[i];
-  im.onload = function () { T = im; R.style.setProperty('--wcs-t', 'url("' + im.src + '")'); pick(0); };
+  im.onload = function () { T = im; R.style.setProperty('--wcs-t', 'url("' + im.src + '")'); pick(START); };
   im.onerror = function () { sheet(i + 1); };
   im.src = d + 'chairs-thumbs.jpg';
 }
