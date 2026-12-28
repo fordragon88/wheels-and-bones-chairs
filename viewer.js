@@ -1,4 +1,4 @@
-/* Wheelchairs of the game "Wheels & Bones" for openassistivetech.org, 2026-12-26 01:50.
+/* Wheelchairs of the game "Wheels & Bones" for openassistivetech.org, 2026-12-28 05:25.
    Puts a frame with the 3D viewer (folder 3d) into <div id="wcs"></div>. A browser that cannot show 3D gets pictures instead:
    every chair is rendered from 36 sides at several heights. */
 (function () {
@@ -7,12 +7,12 @@ var R = document.getElementById('wcs');
 if (!R || R.getAttribute('data-on')) return;
 R.setAttribute('data-on', '1');
 
-var D = [["quickie2","Quickie 2","Wolf"],["exelle","Exelle Junior","Tilly"],["trident","Drive Trident HD","Grund"],["jazzy614","Pride Jazzy 614","Gorynych"],["x8","Extreme X8","Leshy"],["edge4","Quantum Edge 4","Zix"],["whill","WHILL Model C2","Saira"],["iris","Zippie Iris","Iskra"],["focuscr","Quickie Focus CR","Agatha"],["cross6","Etac Cross 6","Ivushka"],["pulse6","Quickie Pulse 6","Brenna"],["victory","Pride Victory 10","Snowman"],["ski","Wolturnus Amasis Skiing","Thorvald"],["levo","Levo C3","Nutcracker"],["apex","Motion Composites APEX","Snowflake"],["bounder","Bounder Plus","Goat Dereza"],["noir","Progeo Noir 2.0","Gra"],["ego","Progeo Ego","Aelin"],["aeroz","TiLite Aero Z","Yuki"],["x3","Panthera X3","Olga"],["inv9000","Invacare 9000 XT","Martin"],["m3","Permobil M3 Corpus","Mora"],["f5","Permobil F5 Corpus","Matilda"],["xdt","Invacare 9000 XDT","Bomm"],["q6edge2","Quantum Q6 Edge 2","Draculescu"],["nitrum","Quickie Nitrum + e-motion","Seneb"],["d100","Vermeiren D100","Baba Yaga"],["q6edge","Quantum Q6 Edge","Wheelwrights' Guild","Guild"],["edge4b","Quantum Edge 4, seat lowered","Wheelwrights' Guild","Guild"],["allcourt","RGK All Court","Koschei"]];                 // chair: folder, name, who uses it, short name for the small picture
+var D = [["quickie2","Quickie 2","Wolf"],["exelle","Exelle Junior","Tilly"],["trident","Drive Trident HD","Grund"],["jazzy614","Pride Jazzy 614","Gorynych"],["x8","Extreme X8","Leshy"],["edge4","Quantum Edge 4","Zix"],["whill","WHILL Model C2","Saira"],["iris","Zippie Iris","Iskra"],["focuscr","Quickie Focus CR","Agatha"],["cross6","Etac Cross 6","Ivushka"],["pulse6","Quickie Pulse 6","Brenna"],["victory","Pride Victory 10","Snowman"],["ski","Wolturnus Amasis Skiing","Thorvald"],["levo","Levo C3","Nutcracker"],["apex","Motion Composites APEX","Snowflake"],["bounder","Bounder Plus","Dereza the Goat"],["noir","Progeo Noir 2.0","Gra"],["ego","Progeo Ego","Aelin"],["aeroz","TiLite Aero Z","Yuki"],["x3","Panthera X3","Olga"],["inv9000","Invacare 9000 XT","Martin"],["m3","Permobil M3 Corpus","Mora"],["f5","Permobil F5 Corpus","Matilda"],["xdt","Invacare 9000 XDT","Bomm"],["q6edge2","Quantum Q6 Edge 2","Draculescu"],["nitrum","Quickie Nitrum + e-motion","Seneb"],["d100","Vermeiren D100","Baba Yaga"],["q6edge","Quantum Q6 Edge","Wheelwrights' Guild","Guild"],["edge4b","Quantum Edge 4, seat lowered","Wheelwrights' Guild","Guild"],["allcourt","RGK All Court","Koschei"]];                 // chair: folder, name, who uses it, short name for the small picture
 var P = [14,34,54,74];                 // heights of the camera, degrees above the floor (below zero: from underneath)
 var Z = [[1.0,0.863,0.832,0.927],[1.0,0.847,0.815,0.888],[1.0,0.893,0.898,1.019],[1.0,0.933,0.983,1.176],[1.0,0.907,0.919,1.027],[1.0,0.985,1.091,1.332],[1.0,0.882,0.869,0.958],[1.0,0.831,0.795,0.844],[1.0,0.882,0.85,0.815],[1.0,0.83,0.784,0.847],[1.0,0.949,1.002,1.192],[1.0,0.817,0.758,0.804],[1.0,0.949,0.829,0.801],[1.0,0.974,1.065,1.297],[1.0,0.888,0.889,0.975],[1.0,0.883,0.885,1.006],[1.0,0.898,0.901,0.979],[1.0,0.896,0.891,0.984],[1.0,0.894,0.846,0.89],[1.0,0.889,0.868,0.931],[1.0,0.847,0.797,0.849],[1.0,0.95,1.014,1.184],[1.0,0.953,1.011,1.149],[1.0,0.831,0.789,0.852],[1.0,0.926,0.936,1.083],[1.0,0.891,0.89,0.992],[1.0,0.872,0.828,0.881],[1.0,0.91,0.934,1.091],[1.0,0.952,1.012,1.158],[1.0,0.886,0.879,0.946]];                 // how large each chair is at each height
 var HOME = 0, N = 36, W = 720, H = 600;
 var me = document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/[^\/]*$/, '') : '';
-var FROM = [me || 'https://fordragon88.github.io/wheels-and-bones-chairs/', 'https://raw.githubusercontent.com/fordragon88/wheels-and-bones-chairs/main/'];
+var HERE = me || 'https://fordragon88.github.io/wheels-and-bones-chairs/', FROM = [HERE, 'https://raw.githubusercontent.com/fordragon88/wheels-and-bones-chairs/main/'];
 
 /* ---------- 3D models ---------- */
 function able() {                                // a video card with WebGL 2; without one 3D would move in jerks, the pictures turn smoothly
@@ -86,6 +86,11 @@ var CSS = '\
 #wcs .wcs-b button[aria-disabled=true]{opacity:.35;cursor:default}\
 #wcs .wcs-h{display:block;text-align:center;color:#4a5a67;font-size:16px}\
 #wcs .wcs-x:hover,#wcs .wcs-b button:hover{background:#e6ebf0}\
+#wcs a.wcs-k{display:flex;align-items:center;justify-content:center;min-height:48px;padding:6px 16px;border:1px solid #14202a;border-radius:10px;background:#14202a;color:#fff;font-size:16px;font-weight:600;text-decoration:none;text-align:center}\
+#wcs a.wcs-k:hover{background:#2b3d4b}\
+#wcs a.wcs-k.wcs-o{background:#fff;color:#14202a;border-color:#8a98a5}\
+#wcs a.wcs-k.wcs-o:hover{background:#e6ebf0}\
+#wcs a.wcs-k:focus-visible{outline:3px solid #1467c8;outline-offset:2px}\
 #wcs .wcs-g{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));align-content:start}\
 #wcs .wcs-g button{display:block;border:2px solid #cfd6dd;border-radius:10px;background:#fff;overflow:hidden;text-align:center}\
 #wcs .wcs-g button:hover{border-color:#6b7b88}\
@@ -99,15 +104,16 @@ var CSS = '\
 #wcs.wcs-f .wcs-l{max-width:none;min-height:0;grid-template-rows:auto minmax(0,1fr) auto;align-content:stretch}\
 #wcs.wcs-f .wcs-s{aspect-ratio:auto;height:100%;min-height:0}\
 #wcs.wcs-f canvas{touch-action:none}\
+#wcs.wcs-f a.wcs-k{display:none}\
 #wcs.wcs-f .wcs-c{width:100%;max-width:720px;margin:0 auto}\
 #wcs.wcs-f .wcs-g{grid-auto-flow:column;grid-template-columns:none;grid-template-rows:auto;grid-auto-columns:86px;overflow-x:auto;padding:4px 4px 10px}\
 @media (max-height:560px){#wcs.wcs-f .wcs-g{display:none}#wcs.wcs-f .wcs-h{display:none}#wcs.wcs-f .wcs-l{grid-template-rows:auto minmax(0,1fr)}#wcs.wcs-f .wcs-c{position:absolute;left:12px;right:12px;bottom:12px;width:auto;max-width:none;display:flex;justify-content:space-between;pointer-events:none}#wcs.wcs-f .wcs-c button{pointer-events:auto}}\
-#wcs [hidden]{display:none}';
+#wcs [hidden],#wcs a.wcs-k[hidden]{display:none}';
 
 function arrow(cls, name, d) { return '<button type="button" class="' + cls + '" aria-label="' + name + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg></button>'; }
 R.innerHTML = '<style>' + CSS + '</style><div class="wcs-m"><div class="wcs-l"><div class="wcs-t"><span class="wcs-n" aria-live="polite"><b>' + D.length + ' wheelchairs</b> <i></i></span><button type="button" class="wcs-x">Full screen</button></div>' +
   '<div class="wcs-s"><canvas width="' + W + '" height="' + H + '" tabindex="0" role="slider" aria-label="Turn the chair" aria-valuemin="0" aria-valuemax="350" aria-valuenow="0"></canvas><span class="wcs-w" role="status">Loading\u2026</span></div>' +
-  '<div class="wcs-c"><span class="wcs-b">' + arrow('wcs-a', 'Turn left', 'M15 4L7 12l8 8') + arrow('wcs-z', 'Turn right', 'M9 4l8 8-8 8') + '</span><span class="wcs-h">Drag the chair to turn and tilt it</span><span class="wcs-b">' + arrow('wcs-u', 'Look from higher up', 'M4 15l8-8 8 8') + arrow('wcs-d', 'Look from lower down', 'M4 9l8 8 8-8') + '</span></div></div>' +
+  '<div class="wcs-c"><span class="wcs-b">' + arrow('wcs-a', 'Turn left', 'M15 4L7 12l8 8') + arrow('wcs-z', 'Turn right', 'M9 4l8 8-8 8') + '</span><span class="wcs-h">Drag the chair to turn and tilt it</span><span class="wcs-b">' + arrow('wcs-u', 'Look from higher up', 'M4 15l8-8 8 8') + arrow('wcs-d', 'Look from lower down', 'M4 9l8 8 8-8') + '</span></div><a class="wcs-k" target="_blank" rel="noopener" hidden></a></div>' +
   '<div class="wcs-g" role="group" aria-label="Choose a chair"></div></div>';
 
 function q(s) { return R.querySelector(s); }
@@ -273,7 +279,7 @@ function pick(n) {
   nm.textContent = D[n][1];
   wh.textContent = D[n][2];
   cv.setAttribute('aria-label', D[n][1] + '. Turn the chair with the left and right arrow keys, tilt it with the up and down arrow keys');
-  preview();
+  preview(); toFitting();
   ms.textContent = 'Loading\u2026';
   ms.hidden = false;
   need(HOME);
@@ -284,11 +290,19 @@ D.forEach(function (c, n) {
   b.setAttribute('aria-label', c[1] + ', ' + c[2]);
   b.setAttribute('aria-pressed', 'false');
   p.className = 'wcs-p'; p.style.backgroundPosition = (n % 6) * 20 + '% ' + Math.floor(n / 6) * 25 + '%';
-  t.className = 'wcs-q'; t.textContent = c[3] || c[2];
+  t.className = 'wcs-q'; t.textContent = c[3] || c[2].replace(/ the .*/, '');      // Dereza the Goat: the full name does not fit under a small picture
   b.appendChild(p); b.appendChild(t);
   b.addEventListener('click', function () { pick(n); });
   g.appendChild(b); B.push(b);
 });
+
+/* ---------- fitting room: the button is shown if that page is there, and the page itself says which chairs it has ---------- */
+var rooms = [], kn = q('.wcs-k');
+function toFitting() {
+  var here = cur >= 0 && rooms.indexOf(D[cur][0]) >= 0, t = 'Fitting room: ' + (here ? 'try other backs on this wheelchair' : 'available for ' + rooms.length + ' other wheelchairs');
+  kn.hidden = !rooms.length; kn.href = HERE + 'fitting/' + (here ? '#chair=' + D[cur][0] : ''); kn.className = 'wcs-k' + (here ? '' : ' wcs-o'); kn.textContent = t; kn.setAttribute('aria-label', t + '. Opens in a new tab');
+}
+fetch(HERE + 'fitting/chairs.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { rooms = a; toFitting(); }, function () {});
 
 /* ---------- mouse and finger ---------- */
 cv.addEventListener('pointerdown', function (e) {
