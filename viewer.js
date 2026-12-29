@@ -1,4 +1,4 @@
-/* Wheelchairs of the game "Wheels & Bones" for openassistivetech.org, 2026-12-29 02:47.
+/* Wheelchairs of the game "Wheels & Bones" for openassistivetech.org, 2026-12-29 06:11.
    Puts a frame with the 3D viewer (folder 3d) into <div id="wcs"></div>; its button opens the fitting room (folder fitting) in the same frame.
    A browser that cannot show 3D gets pictures instead: every chair is rendered from 36 sides at several heights. */
 (function () {
