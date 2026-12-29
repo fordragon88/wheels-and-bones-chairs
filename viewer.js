@@ -1,15 +1,16 @@
-/* Wheelchairs of the game "Wheels & Bones" for openassistivetech.org, 2026-12-29 10:33.
+/* Wheelchairs in 3D for openassistivetech.org, 2026-12-29 14:11.
    Puts a frame with the 3D viewer (folder 3d) into <div id="wcs"></div>; its button opens the fitting room (folder fitting) in the same frame.
-   A browser that cannot show 3D gets pictures instead: every chair is rendered from 36 sides at several heights. */
+   A browser that cannot show 3D gets pictures instead: a chair is rendered from 36 sides at several heights. */
 (function () {
 'use strict';
 var R = document.getElementById('wcs');
 if (!R || R.getAttribute('data-on')) return;
 R.setAttribute('data-on', '1');
 
-var D = [["quickie2","Quickie 2","Quickie 2"],["exelle","Progeo Exelle Junior","Exelle"],["trident","Drive Trident HD","Trident HD"],["jazzy614","Pride Jazzy 614","Jazzy 614"],["x8","Magic Mobility Extreme X8","Extreme X8"],["edge4","Quantum Edge 4","Edge 4"],["whill","WHILL Model C2","Model C2"],["iris","Zippie Iris","Zippie Iris"],["focuscr","Ki Mobility Focus CR","Focus CR"],["cross6","Etac Cross 6","Cross 6"],["pulse6","Quickie Pulse 6","Pulse 6"],["victory","Pride Victory 10","Victory 10"],["ski","Wolturnus Amasis Skiing","Amasis"],["levo","Levo C3","Levo C3"],["apex","Motion Composites APEX","APEX"],["bounder","Bounder Plus","Bounder"],["noir","Progeo Noir 2.0","Noir 2.0"],["ego","Progeo Ego","Ego"],["aeroz","TiLite Aero Z","Aero Z"],["x3","Panthera X3","Panthera X3"],["inv9000","Invacare 9000 XT","9000 XT"],["m3","Permobil M3 Corpus","M3 Corpus"],["f5","Permobil F5 Corpus","F5 Corpus"],["xdt","Invacare 9000 XDT","9000 XDT"],["q6edge2","Quantum Q6 Edge 2","Q6 Edge 2"],["nitrum","Quickie Nitrum + e-motion","Nitrum"],["d100","Vermeiren D100","D100"],["q6edge","Quantum Q6 Edge","Q6 Edge"],["edge4b","Quantum Edge 4, seat lowered","Edge 4, low"],["allcourt","RGK All Court","All Court"]];                 // chair: folder, name, short name for the small picture
+var D = [["quickie2","Quickie 2","Quickie 2"],["exelle","Progeo Exelle Junior","Exelle"],["trident","Drive Trident HD","Trident HD"],["jazzy614","Pride Jazzy 614","Jazzy 614"],["x8","Magic Mobility Extreme X8","Extreme X8"],["edge4","Quantum Edge 4","Edge 4"],["whill","WHILL Model C2","Model C2"],["iris","Zippie Iris","Zippie Iris"],["focuscr","Ki Mobility Focus CR","Focus CR"],["cross6","Etac Cross 6","Cross 6"],["pulse6","Quickie Pulse 6","Pulse 6"],["victory","Pride Victory 10","Victory 10"],["ski","Wolturnus Amasis Skiing","Amasis"],["levo","Levo C3","Levo C3"],["apex","Motion Composites APEX","APEX"],["bounder","Bounder Plus","Bounder"],["noir","Progeo Noir 2.0","Noir 2.0"],["ego","Progeo Ego","Ego"],["aeroz","TiLite Aero Z","Aero Z"],["x3","Panthera X3","Panthera X3"],["inv9000","Invacare 9000 XT","9000 XT"],["m3","Permobil M3 Corpus","M3 Corpus"],["f5","Permobil F5 Corpus","F5 Corpus"],["xdt","Invacare 9000 XDT","9000 XDT"],["q6edge2","Quantum Q6 Edge 2","Q6 Edge 2"],["nitrum","Quickie Nitrum + e-motion","Nitrum"],["d100","Vermeiren D100","D100"],["q6edge","Quantum Q6 Edge","Q6 Edge"],["edge4b","Quantum Edge 4, seat lowered","Edge 4, low"],["allcourt","RGK All Court","All Court"],["electra7","Electra 7 HD Wide","Electra 7"],["eaglehd","Eagle HD","Eagle HD"],["ally303","Golden Ally","Ally"],["ally304","Golden Ally Pro","Ally Pro"],["ally305","Golden Ally Sport","Ally Sport"]];                 // chair: folder, name, short name for the small picture
+var MORE = [];              // chairs that have no pictures and are shown only in 3D
 var P = [14,34,54,74];                 // heights of the camera, degrees above the floor (below zero: from underneath)
-var Z = [[1.0,0.863,0.832,0.927],[1.0,0.847,0.815,0.888],[1.0,0.893,0.898,1.019],[1.0,0.933,0.983,1.176],[1.0,0.907,0.919,1.027],[1.0,0.985,1.091,1.332],[1.0,0.882,0.869,0.958],[1.0,0.831,0.795,0.844],[1.0,0.882,0.85,0.815],[1.0,0.83,0.784,0.847],[1.0,0.949,1.002,1.192],[1.0,0.817,0.758,0.804],[1.0,0.949,0.829,0.801],[1.0,0.974,1.065,1.297],[1.0,0.888,0.889,0.975],[1.0,0.883,0.885,1.006],[1.0,0.898,0.901,0.979],[1.0,0.896,0.891,0.984],[1.0,0.894,0.846,0.89],[1.0,0.889,0.868,0.931],[1.0,0.847,0.797,0.849],[1.0,0.95,1.014,1.184],[1.0,0.953,1.011,1.149],[1.0,0.831,0.789,0.852],[1.0,0.926,0.936,1.083],[1.0,0.891,0.89,0.992],[1.0,0.872,0.828,0.881],[1.0,0.91,0.934,1.091],[1.0,0.952,1.012,1.158],[1.0,0.886,0.879,0.946]];                 // how large each chair is at each height
+var Z = [[1.0,0.863,0.832,0.927],[1.0,0.847,0.815,0.888],[1.0,0.893,0.898,1.019],[1.0,0.933,0.983,1.176],[1.0,0.907,0.919,1.027],[1.0,0.985,1.091,1.332],[1.0,0.882,0.869,0.958],[1.0,0.831,0.795,0.844],[1.0,0.882,0.85,0.815],[1.0,0.83,0.784,0.847],[1.0,0.949,1.002,1.192],[1.0,0.817,0.758,0.804],[1.0,0.949,0.829,0.801],[1.0,0.974,1.065,1.297],[1.0,0.888,0.889,0.975],[1.0,0.883,0.885,1.006],[1.0,0.898,0.901,0.979],[1.0,0.896,0.891,0.984],[1.0,0.894,0.846,0.89],[1.0,0.889,0.868,0.931],[1.0,0.847,0.797,0.849],[1.0,0.95,1.014,1.184],[1.0,0.953,1.011,1.149],[1.0,0.831,0.789,0.852],[1.0,0.926,0.936,1.083],[1.0,0.891,0.89,0.992],[1.0,0.872,0.828,0.881],[1.0,0.91,0.934,1.091],[1.0,0.952,1.012,1.158],[1.0,0.886,0.879,0.946],[1.0,0.865,0.846,0.936],[1.0,0.879,0.866,0.951],[1.0,0.857,0.834,0.92],[1.0,0.882,0.88,0.988],[1.0,0.858,0.837,0.919]];                 // how large each chair is at each height
 var HOME = 0, N = 36, W = 720, H = 600;
 var me = document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/[^\/]*$/, '') : '';
 var HERE = me || 'https://fordragon88.github.io/wheels-and-bones-chairs/', FROM = [HERE, 'https://raw.githubusercontent.com/fordragon88/wheels-and-bones-chairs/main/'];
@@ -29,7 +30,7 @@ function able(any) {                             // a video card with WebGL 2; w
 var ROOM = /^#chair=([a-z0-9]{2,12})(&[a-z]+=[\w.%-]*)*$/, ONE = /^#([a-z0-9]{2,12})$/;     // the address of the page may name a chair or a whole setup of the fitting room
 function asked() {                               // the chair it names; other links inside the page are not ours
   var m = ROOM.exec(location.hash) || ONE.exec(location.hash);
-  return m && D.some(function (c) { return c[0] === m[1]; }) ? m[1] : '';
+  return m && (D.some(function (c) { return c[0] === m[1]; }) || MORE.indexOf(m[1]) >= 0) ? m[1] : '';
 }
 var BOX = '#wcs .wcs-v{position:relative;height:78vh;min-height:520px;max-height:860px;border-radius:12px;overflow:hidden;background:#dfe4ea;color:#14202a;display:flex;align-items:center;justify-content:center;font-size:18px}' +
   '#wcs .wcs-v.wcs-r{height:max(78vh,min(98vh,700px));height:max(78vh,min(98svh,700px))}' +      // the fitting room has more to show: in a low window it takes a little more height
@@ -124,7 +125,7 @@ var CSS = '\
 #wcs .wcs-g button{display:block;border:2px solid #cfd6dd;border-radius:10px;background:#fff;overflow:hidden;text-align:center}\
 #wcs .wcs-g button:hover{border-color:#6b7b88}\
 #wcs .wcs-g button[aria-pressed=true]{border-color:#14202a;box-shadow:0 0 0 2px #14202a}\
-#wcs .wcs-p{display:block;aspect-ratio:6/5;background:#e1e1e3 var(--wcs-t,none) 0 0/600% 500% no-repeat}\
+#wcs .wcs-p{display:block;aspect-ratio:6/5;background:#e1e1e3 var(--wcs-t,none) 0 0/600% 600% no-repeat}\
 #wcs .wcs-q{display:block;padding:4px 2px 5px;font-size:13px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\
 @container (min-width:1000px){#wcs .wcs-m{grid-template-columns:minmax(0,720px) minmax(424px,1fr);gap:20px}#wcs .wcs-g{grid-template-columns:repeat(5,minmax(0,1fr))}#wcs .wcs-q{font-size:12px;padding:4px 0 5px}}\
 @container (max-width:559px){#wcs .wcs-g{grid-auto-flow:column;grid-template-columns:none;grid-template-rows:repeat(2,auto);grid-auto-columns:86px;overflow-x:auto;padding:4px 4px 10px;overscroll-behavior-x:contain}#wcs .wcs-n b{font-size:20px}#wcs .wcs-x{padding:0 12px;font-size:15px}#wcs .wcs-c{grid-template-columns:1fr auto}#wcs .wcs-h{grid-column:1/3;order:3}#wcs .wcs-b button{width:64px}}\
@@ -319,7 +320,7 @@ D.forEach(function (c, n) {
   b.type = 'button'; b.title = c[1];
   b.setAttribute('aria-label', (n + 1) + '. ' + c[1]);
   b.setAttribute('aria-pressed', 'false');
-  p.className = 'wcs-p'; p.style.backgroundPosition = (n % 6) * 20 + '% ' + Math.floor(n / 6) * 25 + '%';
+  p.className = 'wcs-p'; p.style.backgroundPosition = (n % 6) * 20 + '% ' + Math.floor(n / 6) * 20 + '%';
   t.className = 'wcs-q'; t.textContent = c[2];      // the full name does not fit under a small picture
   b.appendChild(p); b.appendChild(t);
   b.addEventListener('click', function () { pick(n); });
@@ -437,7 +438,7 @@ function sheet(i) {
   var im = new Image(), d = FROM[i];
   im.onload = function () { T = im; R.style.setProperty('--wcs-t', 'url("' + im.src + '")'); pick(START); };
   im.onerror = function () { sheet(i + 1); };
-  im.src = d + 'chairs-thumbs.jpg';
+  im.src = d + 'chairs-thumbs-35.jpg';
 }
 if (window.IntersectionObserver) {
   var o = new IntersectionObserver(function (e) { if (!e.some(function (z) { return z.isIntersecting; })) return; o.disconnect(); sheet(0); }, { rootMargin: '600px' });
